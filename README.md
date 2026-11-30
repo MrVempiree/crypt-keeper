@@ -7,7 +7,7 @@ A password strength analyzer and secure generator web app that runs 100% client-
 ## Features
 
 - **Analyzer** — masked password input with a show/hide toggle, a live strength meter, entropy estimate in bits, and an estimated crack time.
-- **Pattern checks** — length, character classes, sequences (`abc`/`123`), repeated characters/patterns, keyboard walks (`qwerty` rows), a built-in common-password list, year/date patterns, and a leetspeak-normalized common-password check (so `p@ssw0rd` is caught too).
+- **Pattern checks** — length, character classes, sequences (`abc`/`123`), repeated characters/patterns, keyboard walks (`qwerty` rows), a built-in common-password list of 230 entries (the first 200 entries of SecLists' `10k-most-common.txt`, plus the original list — see `COMMON_PASSWORDS_SOURCE` in `app.js`), year/date patterns, and a leetspeak-normalized common-password check (so `p@ssw0rd` is caught too).
 - **Findings with fixes** — every issue comes with a concrete suggestion for making the password stronger.
 - **Generator** — length slider, toggles for lowercase / uppercase / digits / symbols, and an exclude-ambiguous (`Il1O0`) toggle. Randomness uses `crypto.getRandomValues` with rejection sampling.
 - **Passphrase mode** — wordlist-based passphrases with word count, separator, capitalize, and add-a-number options.
@@ -48,7 +48,7 @@ node --check app.js
 node --test
 ```
 
-The suite covers weak/common password scoring, strong password scoring, sequence and keyboard-walk detection, generator length/charset/exclude-ambiguous behaviour, and passphrase word count and options.
+The suite (18 tests) covers weak/common password scoring, strong password scoring, sequence and keyboard-walk detection, generator length/charset/exclude-ambiguous behaviour, passphrase word count and options, and the common-password list itself (230 entries, no duplicates, new SecLists entries flagged, original local additions kept).
 
 ## License
 

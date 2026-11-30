@@ -113,3 +113,34 @@ test("generated passwords analyze as stronger than common ones", () => {
   const generated = generatePassword({ length: 20 });
   assert.ok(analyzePassword(generated).entropy > analyzePassword("password123").entropy);
 });
+
+test("common-password list: 230 entries from SecLists 10k-most-common (first 200) + original list", async () => {
+  const { COMMON_PASSWORDS, COMMON_PASSWORDS_SOURCE } = await import("../app.js");
+  assert.equal(COMMON_PASSWORDS.length, 230);
+  assert.match(COMMON_PASSWORDS_SOURCE, /SecLists 10k-most-common/);
+  // No duplicates (case-insensitive) and every entry is a non-empty string.
+  const lowered = COMMON_PASSWORDS.map((p) => p.toLowerCase());
+  assert.equal(new Set(lowered).size, COMMON_PASSWORDS.length);
+  for (const p of COMMON_PASSWORDS) {
+    assert.equal(typeof p, "string");
+    assert.ok(p.length > 0);
+  }
+});
+
+test("new SecLists entries are flagged as common", () => {
+  // Entries that only exist because of the SecLists expansion (not in the old ~70).
+  for (const pw of ["michael", "jordan", "hunter", "1234", "test", "andrew", "matthew", "chelsea", "samantha", "charles"]) {
+    assert.equal(isCommonPassword(pw), true, `expected ${pw} to be flagged common`);
+    assert.equal(analyzePassword(pw).isCommon, true);
+  }
+  // Leet variants of new entries are caught too ("mich4el" -> "michael").
+  assert.equal(isCommonPassword("mich4el"), true);
+  assert.equal(isCommonPassword("hunt3r"), true);
+});
+
+test("original local additions are still flagged", () => {
+  for (const pw of ["india123", "mumbai", "cricket", "vempire", "cryptkeeper"]) {
+    assert.equal(isCommonPassword(pw), true, `expected ${pw} to be flagged common`);
+  }
+  assert.equal(isCommonPassword("not-a-real-password-xyz"), false);
+});

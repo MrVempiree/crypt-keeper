@@ -2,18 +2,50 @@
 // 100% client-side. Passwords never leave the browser and nothing is stored.
 // Pure logic is exported for tests; UI code is guarded for non-browser use.
 
+// Common-password list (230 entries).
+// Source: the first 200 entries of SecLists' "10k-most-common.txt"
+// (danielmiessler/SecLists, Passwords/Common-Credentials/10k-most-common.txt,
+// https://github.com/danielmiessler/SecLists — fetched 2026-11-30), merged with
+// the app's original list and deduplicated case-insensitively. Nothing here
+// was invented: every entry comes from that published list, except the five
+// local additions already in the original list (india123, mumbai, cricket,
+// vempire, cryptkeeper), which are kept as-is.
+export const COMMON_PASSWORDS_SOURCE =
+  "SecLists 10k-most-common.txt (first 200 entries) + original list";
 export const COMMON_PASSWORDS = [
   "password", "123456", "123456789", "12345678", "12345", "123123", "111111",
-  "1234567", "qwerty", "abc123", "password123", "password1", "1234567890",
-  "12345678910", "iloveyou", "princess", "dragon", "monkey", "letmein",
-  "football", "baseball", "sunshine", "master", "shadow", "superman",
-  "batman", "trustno1", "welcome", "login", "admin", "passw0rd", "p@ssw0rd",
-  "p@ssword", "starwars", "charlie", "aa123456", "donald", "freedom",
-  "whatever", "qwerty123", "qwertyuiop", "1q2w3e4r", "1q2w3e", "zxcvbnm",
-  "killer", "hockey", "george", "computer", "michelle", "jessica", "pepper",
-  "11111111", "123321", "654321", "666666", "7777777", "88888888", "123qwe",
-  "lovely", "hello", "secret", "internet", "samsung", "naruto", "lol123",
-  "india123", "mumbai", "cricket", "vempire", "cryptkeeper",
+  "1234567", "qwerty", "abc123", "password123", "password1", "1234567890", "12345678910",
+  "iloveyou", "princess", "dragon", "monkey", "letmein", "football", "baseball",
+  "sunshine", "master", "shadow", "superman", "batman", "trustno1", "welcome",
+  "login", "admin", "passw0rd", "p@ssw0rd", "p@ssword", "starwars", "charlie",
+  "aa123456", "donald", "freedom", "whatever", "qwerty123", "qwertyuiop", "1q2w3e4r",
+  "1q2w3e", "zxcvbnm", "killer", "hockey", "george", "computer", "michelle",
+  "jessica", "pepper", "11111111", "123321", "654321", "666666", "7777777",
+  "88888888", "123qwe", "lovely", "hello", "secret", "internet", "samsung",
+  "naruto", "lol123", "india123", "mumbai", "cricket", "vempire", "cryptkeeper",
+  "1234", "pussy", "696969", "mustang", "michael", "jennifer", "2000",
+  "jordan", "harley", "fuckme", "hunter", "fuckyou", "ranger", "buster",
+  "thomas", "tigger", "robert", "soccer", "fuck", "test", "pass",
+  "andrew", "love", "asshole", "6969", "daniel", "access", "joshua",
+  "maggie", "silver", "william", "dallas", "yankees", "ashley", "amanda",
+  "orange", "biteme", "sexy", "thunder", "nicole", "ginger", "heather",
+  "hammer", "summer", "corvette", "taylor", "fucker", "austin", "1111",
+  "merlin", "matthew", "121212", "golfer", "cheese", "martin", "chelsea",
+  "patrick", "richard", "diamond", "yellow", "bigdog", "asdfgh", "sparky",
+  "cowboy", "camaro", "anthony", "matrix", "falcon", "bailey", "guitar",
+  "jackson", "purple", "scooter", "phoenix", "aaaaaa", "morgan", "tigers",
+  "porsche", "mickey", "maverick", "cookie", "nascar", "peanut", "justin",
+  "131313", "money", "horny", "samantha", "panties", "steelers", "joseph",
+  "snoopy", "boomer", "iceman", "smokey", "gateway", "dakota", "cowboys",
+  "eagles", "chicken", "dick", "black", "zxcvbn", "please", "andrea",
+  "ferrari", "knight", "hardcore", "melissa", "compaq", "coffee", "booboo",
+  "bitch", "johnny", "bulldog", "xxxxxx", "james", "player", "ncc1701",
+  "wizard", "scooby", "charles", "junior", "bigdick", "mike", "brandy",
+  "tennis", "blowjob", "banana", "monster", "spider", "lakers", "miller",
+  "rabbit", "enter", "mercedes", "brandon", "steven", "fender", "john",
+  "yamaha", "diablo", "chris", "boston", "tiger", "marine", "chicago",
+  "rangers", "gandalf", "winter", "bigtits", "barney", "edward", "raiders",
+  "porn", "badboy", "blowme", "spanky", "bigdaddy", "johnson"
 ];
 
 const COMMON_SET = new Set(COMMON_PASSWORDS);
