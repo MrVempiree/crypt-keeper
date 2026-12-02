@@ -10,7 +10,7 @@ A password strength analyzer and secure generator web app that runs 100% client-
 - **Pattern checks** — length, character classes, sequences (`abc`/`123`), repeated characters/patterns, keyboard walks (`qwerty` rows), a built-in common-password list of 230 entries (the first 200 entries of SecLists' `10k-most-common.txt`, plus the original list — see `COMMON_PASSWORDS_SOURCE` in `app.js`), year/date patterns, and a leetspeak-normalized common-password check (so `p@ssw0rd` is caught too).
 - **Findings with fixes** — every issue comes with a concrete suggestion for making the password stronger.
 - **Generator** — length slider, toggles for lowercase / uppercase / digits / symbols, and an exclude-ambiguous (`Il1O0`) toggle. Randomness uses `crypto.getRandomValues` with rejection sampling.
-- **Passphrase mode** — wordlist-based passphrases with word count, separator, capitalize, and add-a-number options.
+- **Passphrase mode** — wordlist-based passphrases with word count, separator, capitalize, and add-a-number options. The wordlist is the EFF large (Diceware) list: **7,776 words** (`wordlist.js`, source + SHA-256 in the file header), so a 4-word passphrase carries ≈ **51.7 bits** of entropy (was 147 words / ≈29 bits).
 - **Copy button** — one-click copy of the generated password or passphrase, plus an "Analyze this" shortcut.
 - **Privacy** — no network calls, no accounts, no trackers, no storage. Everything happens locally in the page.
 
@@ -36,7 +36,7 @@ Then:
 
 - **Entropy** is estimated from charset size × length (in bits), then reduced for predictable structure: sequences, keyboard walks, repeats, and year/date patterns each subtract bits, and common passwords (including leetspeak variants) are capped at a low entropy because attackers try them from small dictionaries first.
 - **Crack time** assumes an *offline fast-hash attack at 10 billion guesses/second*, using the average case (half the keyspace). This is a deliberately harsh, attacker-friendly assumption — a well-hashed password (bcrypt/argon2) would take far longer.
-- **Generation** draws from `crypto.getRandomValues` with rejection sampling to avoid modulo bias, guarantees at least one character from each selected class when length allows, and shuffles securely. Passphrases pick uniformly from an embedded wordlist.
+- **Generation** draws from `crypto.getRandomValues` with rejection sampling to avoid modulo bias, guarantees at least one character from each selected class when length allows, and shuffles securely. Passphrases pick uniformly from the 7,776-word EFF list (the 4 hyphenated entries are skipped during generation so a `-` separator keeps an exact word count; pool 7,772 words, still ≈51.7 bits for 4 words).
 - The pure logic (`estimateEntropy`, `analyzePassword`, `generatePassword`, `generatePassphrase`) is exported from `app.js` and unit-tested; the UI is guarded so the same file loads in Node for tests.
 
 ## Tests
@@ -48,7 +48,7 @@ node --check app.js
 node --test
 ```
 
-The suite (18 tests) covers weak/common password scoring, strong password scoring, sequence and keyboard-walk detection, generator length/charset/exclude-ambiguous behaviour, passphrase word count and options, and the common-password list itself (230 entries, no duplicates, new SecLists entries flagged, original local additions kept).
+The suite (19 tests) covers weak/common password scoring, strong password scoring, sequence and keyboard-walk detection, generator length/charset/exclude-ambiguous behaviour, passphrase word count and options, the EFF wordlist itself (7,776 words, unique, ≈51.7 bits for 4 words), and the common-password list itself (230 entries, no duplicates, new SecLists entries flagged, original local additions kept).
 
 ## License
 

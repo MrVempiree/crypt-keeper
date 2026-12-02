@@ -93,6 +93,23 @@ test("generator rejects an empty charset selection", () => {
   assert.throws(() => generatePassword({ lowercase: false, uppercase: false, digits: false, symbols: false }));
 });
 
+test("passphrase wordlist is the EFF large list: 7,776 words, unique, 4 words ≈ 51.7 bits", async () => {
+  const { WORDLIST } = await import("../app.js");
+  assert.equal(WORDLIST.length, 7776);
+  assert.equal(new Set(WORDLIST).size, 7776);
+  for (const w of WORDLIST) assert.match(w, /^[a-z]+(-[a-z]+)?$/);
+  // Spot-check the first and last EFF entries (diceware 11111 / 66666).
+  assert.equal(WORDLIST[0], "abacus");
+  assert.equal(WORDLIST[WORDLIST.length - 1], "zoom");
+  const bits = 4 * Math.log2(WORDLIST.length);
+  assert.ok(bits > 51.6 && bits < 51.8, `expected ≈51.7 bits, got ${bits}`);
+  // Generation never emits a hyphenated word (it would break "-" splitting).
+  for (let i = 0; i < 20; i++) {
+    const phrase = generatePassphrase({ wordCount: 4, separator: "-" });
+    assert.equal(phrase.split("-").length, 4);
+  }
+});
+
 test("passphrase respects word count and separator", () => {
   const phrase = generatePassphrase({ wordCount: 5, separator: "-" });
   assert.equal(phrase.split("-").length, 5);

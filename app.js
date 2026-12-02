@@ -2,6 +2,11 @@
 // 100% client-side. Passwords never leave the browser and nothing is stored.
 // Pure logic is exported for tests; UI code is guarded for non-browser use.
 
+// Passphrase words live in wordlist.js: the EFF large (Diceware)
+// wordlist, 7,776 words — see that file for source and checksum.
+import { WORDLIST } from "./wordlist.js";
+export { WORDLIST };
+
 // Common-password list (230 entries).
 // Source: the first 200 entries of SecLists' "10k-most-common.txt"
 // (danielmiessler/SecLists, Passwords/Common-Credentials/10k-most-common.txt,
@@ -49,28 +54,6 @@ export const COMMON_PASSWORDS = [
 ];
 
 const COMMON_SET = new Set(COMMON_PASSWORDS);
-
-export const WORDLIST = [
-  "amber", "anchor", "apex", "arcade", "arrow", "atlas", "aurora", "avenue",
-  "bamboo", "banner", "basin", "beacon", "birch", "blizzard", "bloom", "bonfire",
-  "breeze", "bridge", "brook", "cabin", "cactus", "canyon", "carbon", "cascade",
-  "castle", "cedar", "chamber", "cipher", "citadel", "cliff", "cobalt", "comet",
-  "compass", "copper", "coral", "cosmos", "crimson", "crystal", "dagger", "dawn",
-  "delta", "desert", "diamond", "dune", "eagle", "echo", "ember", "emerald",
-  "falcon", "fern", "fjord", "flame", "forest", "fortress", "frost", "galaxy",
-  "garden", "glacier", "granite", "harbor", "hazel", "heron", "horizon", "hunter",
-  "indigo", "iron", "island", "ivory", "jade", "jasper", "juniper", "karma",
-  "lagoon", "lantern", "laurel", "lava", "lighthouse", "lilac", "lunar", "magnet",
-  "mango", "maple", "marble", "meadow", "midnight", "mirror", "monsoon", "mosaic",
-  "nebula", "nectar", "night", "nomad", "nova", "oak", "obsidian", "ocean",
-  "onyx", "opal", "orbit", "orchid", "osprey", "otter", "owl", "panther",
-  "pebble", "phoenix", "pine", "prism", "puma", "quartz", "quiver", "raven",
-  "reef", "ridge", "river", "ruby", "sable", "saffron", "sage", "sapphire",
-  "scarlet", "shadow", "sierra", "silver", "solar", "sparrow", "stone", "storm",
-  "summit", "tide", "tiger", "topaz", "tundra", "twilight", "umbra", "valley",
-  "velvet", "venom", "violet", "viper", "volcano", "walnut", "willow", "winter",
-  "wolf", "zephyr", "zenith",
-];
 
 const KEYBOARD_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890"];
 const SEQUENCES = ["abcdefghijklmnopqrstuvwxyz", "0123456789"];
@@ -349,9 +332,14 @@ export function generatePassword(options = {}) {
   return secureShuffle(chars).join("");
 }
 
+// Hyphenated EFF entries (t-shirt, yo-yo, drop-down, felt-tip) stay in
+// WORDLIST as published, but generation skips them: a "-" inside a word
+// would break the "-" separator's word count. Generation pool: 7,772
+// words, so a 4-word passphrase still carries log2(7772^4) ≈ 51.7 bits.
+const PASSPHRASE_WORDS = WORDLIST.filter((w) => !w.includes("-"));
+
 export function generatePassphrase(options = {}) {
-  const wordCount = options.wordCount ?? options.words ?? options.count ?? 4;
-  const separator = options.separator ?? "-";
+  const wordCount = options.wordCount ?? options.words ?? options.count ?? 4;  const separator = options.separator ?? "-";
   const capitalize = options.capitalize ?? false;
   const includeNumber = options.includeNumber ?? options.number ?? false;
 
@@ -359,7 +347,7 @@ export function generatePassphrase(options = {}) {
 
   const words = [];
   for (let i = 0; i < wordCount; i++) {
-    let w = WORDLIST[randomInt(WORDLIST.length)];
+    let w = PASSPHRASE_WORDS[randomInt(PASSPHRASE_WORDS.length)];
     if (capitalize) w = w.charAt(0).toUpperCase() + w.slice(1);
     words.push(w);
   }
